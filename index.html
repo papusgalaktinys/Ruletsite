@@ -1,391 +1,672 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>PapusVPN — Рулетка</title>
+<title>PapusVPN — Рулетка</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background:
-                radial-gradient(circle at 50% 35%, #18202d 0%, #090c12 45%, #030406 100%);
-            color: white;
-            font-family: Arial, sans-serif;
-        }
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+}
 
-        .container {
-            width: min(680px, 100%);
-            margin: auto;
-            padding: 35px 20px 50px;
-        }
+body {
+    background:
+        radial-gradient(
+            circle at 50% 25%,
+            #121925 0%,
+            #080c13 45%,
+            #020305 100%
+        );
 
-        .brand {
-            text-align: center;
-            font-size: 30px;
-            font-weight: 800;
-            margin-bottom: 45px;
-        }
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    overflow-x: hidden;
+}
 
-        .title {
-            font-size: 42px;
-            font-weight: 800;
-            margin-bottom: 10px;
-        }
+.container {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 55px 26px 70px;
+}
 
-        .subtitle {
-            color: #858c9c;
-            font-size: 18px;
-            line-height: 1.5;
-            margin-bottom: 30px;
-        }
+/* Название */
 
-        .roulette {
-            position: relative;
-            height: 310px;
-            border: 1px solid #303746;
-            border-radius: 35px;
-            background: rgba(12, 17, 27, .9);
-            overflow: hidden;
-            padding: 45px 25px;
-            box-shadow: 0 0 40px rgba(0,0,0,.4);
-        }
+.brand {
+    text-align: center;
+    font-size: 25px;
+    font-weight: 800;
+    color: #f4f5f7;
+    margin-bottom: 55px;
+}
 
-        .pointer {
-            position: absolute;
-            z-index: 10;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 18px solid transparent;
-            border-right: 18px solid transparent;
-        }
+/* Заголовок */
 
-        .pointer.top {
-            top: 10px;
-            border-top: 0;
-            border-bottom: 25px solid #e7c36c;
-        }
+.title {
+    font-size: 48px;
+    line-height: 1;
+    font-weight: 900;
+    margin-bottom: 25px;
+    letter-spacing: -1px;
+}
 
-        .pointer.bottom {
-            bottom: 10px;
-            border-bottom: 0;
-            border-top: 25px solid #e7c36c;
-        }
+.subtitle {
+    color: #8c95a5;
+    font-size: 22px;
+    line-height: 1.55;
+    margin-bottom: 55px;
+}
 
-        .track {
-            display: flex;
-            gap: 22px;
-            height: 220px;
-            align-items: center;
-            transition: transform 4s cubic-bezier(.12,.75,.15,1);
-        }
+/* РУЛЕТКА */
 
-        .card {
-            flex: 0 0 200px;
-            height: 220px;
-            border-radius: 28px;
-            border: 1px solid #3d424e;
-            background: linear-gradient(145deg, #171c27, #0d1119);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
+.roulette {
+    position: relative;
+    width: 100%;
+    height: 420px;
 
-        .card.gold {
-            background:
-                linear-gradient(145deg, #765d16, #312507);
-            border-color: #9e7d2b;
-            box-shadow: 0 0 25px rgba(201, 165, 55, .12);
-        }
+    border-radius: 42px;
 
-        .empty {
-            color: #333b49;
-            font-size: 50px;
-        }
+    border: 1px solid #343b49;
 
-        .premium-small {
-            color: #cbb66e;
-            font-size: 15px;
-            letter-spacing: 3px;
-            margin-bottom: 10px;
-        }
+    background:
+        radial-gradient(
+            ellipse at center,
+            rgba(19, 25, 37, .8),
+            rgba(7, 10, 17, .96)
+        );
 
-        .vpn {
-            font-size: 35px;
-            font-weight: 900;
-            margin-bottom: 8px;
-        }
+    overflow: hidden;
 
-        .forever {
-            font-size: 17px;
-            color: #d7c88e;
-        }
+    box-shadow:
+        inset 0 0 40px rgba(0,0,0,.25),
+        0 15px 50px rgba(0,0,0,.25);
+}
 
-        .button {
-            width: 100%;
-            margin-top: 32px;
-            padding: 22px;
-            border: 0;
-            border-radius: 30px;
-            background: #292d35;
-            color: #9da4b2;
-            font-size: 22px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: .2s;
-        }
+/* Стрелки */
 
-        .button.active {
-            background: #b8953d;
-            color: white;
-        }
+.pointer {
+    position: absolute;
+    z-index: 20;
 
-        .button.active:hover {
-            background: #d0ad4e;
-            transform: translateY(-2px);
-        }
+    left: 50%;
 
-        .timer {
-            text-align: center;
-            color: #8d94a2;
-            margin-top: 28px;
-            font-size: 18px;
-        }
+    transform: translateX(-50%);
 
-        .timer span {
-            color: #e5bf65;
-            font-weight: 800;
-        }
+    width: 0;
+    height: 0;
 
-        .message {
-            text-align: center;
-            color: #737b8a;
-            line-height: 1.5;
-            margin-top: 12px;
-        }
+    filter:
+        drop-shadow(0 0 5px rgba(255,200,70,.45));
+}
 
-        .result {
-            text-align: center;
-            margin-top: 25px;
-            min-height: 28px;
-            color: #e7c56d;
-            font-weight: bold;
-        }
+.pointer.top {
+    top: 17px;
 
-        @media (max-width: 500px) {
-            .container {
-                padding: 25px 15px 40px;
-            }
+    border-left: 31px solid transparent;
+    border-right: 31px solid transparent;
+    border-top: 0;
+    border-bottom: 43px solid #f1c65d;
+}
 
-            .title {
-                font-size: 34px;
-            }
+.pointer.bottom {
+    bottom: 17px;
 
-            .subtitle {
-                font-size: 16px;
-            }
+    border-left: 31px solid transparent;
+    border-right: 31px solid transparent;
+    border-bottom: 0;
+    border-top: 43px solid #f1c65d;
+}
 
-            .roulette {
-                height: 285px;
-                padding: 40px 15px;
-            }
+/* Окно рулетки */
 
-            .card {
-                flex-basis: 180px;
-                height: 205px;
-            }
-        }
-    </style>
+.window {
+    position: absolute;
+
+    top: 80px;
+    bottom: 80px;
+
+    left: 0;
+    right: 0;
+
+    overflow: hidden;
+}
+
+/* Затемнение краёв */
+
+.window::before,
+.window::after {
+    content: "";
+
+    position: absolute;
+    z-index: 10;
+
+    top: 0;
+    bottom: 0;
+
+    width: 100px;
+
+    pointer-events: none;
+}
+
+.window::before {
+    left: 0;
+
+    background:
+        linear-gradient(
+            to right,
+            rgba(7,10,17,1),
+            rgba(7,10,17,.65),
+            transparent
+        );
+}
+
+.window::after {
+    right: 0;
+
+    background:
+        linear-gradient(
+            to left,
+            rgba(7,10,17,1),
+            rgba(7,10,17,.65),
+            transparent
+        );
+}
+
+/* Лента */
+
+.track {
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+
+    gap: 28px;
+
+    padding-left: calc(50% - 140px);
+
+    transition:
+        transform 4.5s cubic-bezier(.12,.75,.15,1);
+
+    will-change: transform;
+}
+
+/* Карточка */
+
+.card {
+    flex: 0 0 250px;
+
+    height: 315px;
+
+    border-radius: 32px;
+
+    border: 1px solid #343b49;
+
+    background:
+        linear-gradient(
+            145deg,
+            #171d28,
+            #0d1119
+        );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    position: relative;
+
+    overflow: hidden;
+
+    transition: .3s;
+}
+
+/* Внутренняя рамка */
+
+.card::before {
+    content: "";
+
+    position: absolute;
+
+    inset: 17px;
+
+    border-radius: 24px;
+
+    border: 1px solid rgba(100,110,130,.3);
+
+    pointer-events: none;
+}
+
+/* Пустая карточка */
+
+.empty {
+    width: 100%;
+    height: 100%;
+}
+
+/* ЗОЛОТАЯ PREMIUM КАРТОЧКА */
+
+.card.gold {
+
+    background:
+        radial-gradient(
+            circle at 50% 50%,
+            rgba(255, 210, 65, .5) 0%,
+            rgba(225, 172, 35, .35) 22%,
+            rgba(116, 84, 10, .95) 65%,
+            rgba(51, 38, 7, 1) 100%
+        );
+
+    border: 2px solid #ffd45b;
+
+    box-shadow:
+
+        /* внешнее свечение */
+        0 0 7px rgba(255, 221, 105, 1),
+        0 0 18px rgba(255, 207, 67, .95),
+        0 0 35px rgba(255, 190, 40, .8),
+        0 0 65px rgba(255, 174, 20, .55),
+        0 0 100px rgba(255, 160, 0, .3),
+
+        /* внутреннее */
+        inset 0 0 25px rgba(255, 224, 120, .25);
+
+    transform: scale(1.02);
+}
+
+/* Сильное свечение вокруг */
+
+.card.gold::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: -20px;
+
+    border-radius: 45px;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(255,205,60,.28),
+            transparent 65%
+        );
+
+    filter: blur(20px);
+
+    z-index: -1;
+}
+
+/* Premium */
+
+.premium-small {
+
+    color: #e5cb77;
+
+    font-size: 17px;
+
+    letter-spacing: 4px;
+
+    font-weight: 500;
+
+    margin-bottom: 20px;
+
+    text-shadow:
+        0 0 8px rgba(255,215,100,.5);
+}
+
+/* VPN */
+
+.vpn {
+
+    color: #fffef4;
+
+    font-size: 58px;
+
+    font-weight: 900;
+
+    line-height: 1;
+
+    margin-bottom: 15px;
+
+    text-shadow:
+
+        0 0 5px #fff,
+        0 0 12px #fff0b0,
+        0 0 25px #ffd34d,
+        0 0 45px rgba(255,190,30,.95),
+        0 0 70px rgba(255,170,0,.6);
+}
+
+/* Навсегда */
+
+.forever {
+
+    color: #ead68f;
+
+    font-size: 22px;
+
+    text-shadow:
+        0 0 10px rgba(255,210,80,.45);
+}
+
+/* Кнопка */
+
+.button {
+
+    width: 100%;
+
+    margin-top: 55px;
+
+    padding: 25px 20px;
+
+    border: 0;
+
+    border-radius: 35px;
+
+    background: #292e38;
+
+    color: #a6adbb;
+
+    font-size: 25px;
+
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition: .25s;
+}
+
+.button.active {
+
+    background:
+        linear-gradient(
+            135deg,
+            #d4aa42,
+            #9b7624
+        );
+
+    color: white;
+
+    box-shadow:
+        0 0 20px rgba(220,180,70,.25);
+}
+
+.button.active:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 0 30px rgba(220,180,70,.4);
+}
+
+.button:disabled {
+
+    cursor: default;
+}
+
+/* Результат */
+
+.result {
+
+    text-align: center;
+
+    min-height: 30px;
+
+    margin-top: 25px;
+
+    color: #e9c967;
+
+    font-size: 18px;
+
+    font-weight: 700;
+}
+
+/* Таймер */
+
+.timer {
+
+    text-align: center;
+
+    margin-top: 90px;
+
+    color: #8d96a7;
+
+    font-size: 22px;
+}
+
+.timer span {
+
+    color: #f0c65d;
+
+    font-weight: 900;
+
+    text-shadow:
+        0 0 10px rgba(240,198,93,.35);
+}
+
+/* Нижний текст */
+
+.message {
+
+    text-align: center;
+
+    color: #858e9e;
+
+    font-size: 21px;
+
+    line-height: 1.6;
+
+    margin-top: 25px;
+}
+
+/* Телефон */
+
+@media (max-width: 600px) {
+
+    .container {
+
+        padding:
+            55px 26px 65px;
+    }
+
+    .brand {
+
+        display: none;
+    }
+
+    .title {
+
+        font-size: 45px;
+    }
+
+    .subtitle {
+
+        font-size: 21px;
+
+        margin-bottom: 55px;
+    }
+
+    .roulette {
+
+        height: 495px;
+
+        border-radius: 40px;
+    }
+
+    .window {
+
+        top: 80px;
+        bottom: 80px;
+    }
+
+    .track {
+
+        gap: 28px;
+
+        padding-left:
+            calc(50% - 125px);
+    }
+
+    .card {
+
+        flex-basis: 250px;
+
+        height: 355px;
+    }
+
+    .vpn {
+
+        font-size: 55px;
+    }
+
+    .button {
+
+        font-size: 24px;
+
+        padding: 25px 15px;
+    }
+
+    .timer {
+
+        margin-top: 85px;
+
+        font-size: 21px;
+    }
+
+    .message {
+
+        font-size: 20px;
+    }
+}
+
+</style>
 </head>
 
 <body>
 
 <div class="container">
 
-    <div class="brand">PapusVPN</div>
+    <div class="brand">
+        PapusVPN
+    </div>
 
-    <div class="title">Рулетка</div>
+    <div class="title">
+        Рулетка
+    </div>
 
     <div class="subtitle">
         Одна попытка раз в 24 часа.<br>
         Промокоды приходят сразу, подписка включается сама.
     </div>
 
+
+    <!-- РУЛЕТКА -->
+
     <div class="roulette">
 
         <div class="pointer top"></div>
 
-        <div class="track" id="track">
+        <div class="window">
 
-            <!-- Пустая карточка вместо промокода -->
-            <div class="card">
-                <div class="empty"></div>
-            </div>
+            <div class="track" id="track">
 
-            <div class="card gold">
-                <div>
-                    <div class="premium-small">PREMIUM</div>
-                    <div class="vpn">VPN</div>
-                    <div class="forever">навсегда</div>
+                <!-- ПУСТАЯ -->
+                <div class="card">
+                    <div class="empty"></div>
                 </div>
-            </div>
 
-            <div class="card gold">
-                <div>
-                    <div class="premium-small">PREMIUM</div>
-                    <div class="vpn">VPN</div>
-                    <div class="forever">навсегда</div>
+                <!-- PREMIUM -->
+                <div class="card gold">
+
+                    <div>
+
+                        <div class="premium-small">
+                            PREMIUM
+                        </div>
+
+                        <div class="vpn">
+                            VPN
+                        </div>
+
+                        <div class="forever">
+                            навсегда
+                        </div>
+
+                    </div>
+
                 </div>
-            </div>
 
-            <div class="card">
-                <div class="empty"></div>
-            </div>
 
-            <div class="card gold">
-                <div>
-                    <div class="premium-small">PREMIUM</div>
-                    <div class="vpn">VPN</div>
-                    <div class="forever">навсегда</div>
+                <!-- PREMIUM -->
+                <div class="card gold">
+
+                    <div>
+
+                        <div class="premium-small">
+                            PREMIUM
+                        </div>
+
+                        <div class="vpn">
+                            VPN
+                        </div>
+
+                        <div class="forever">
+                            навсегда
+                        </div>
+
+                    </div>
+
                 </div>
-            </div>
 
-            <div class="card">
-                <div class="empty"></div>
-            </div>
 
-            <div class="card gold">
-                <div>
-                    <div class="premium-small">PREMIUM</div>
-                    <div class="vpn">VPN</div>
-                    <div class="forever">навсегда</div>
+                <!-- ПУСТАЯ -->
+                <div class="card">
+                    <div class="empty"></div>
                 </div>
-            </div>
 
-        </div>
 
-        <div class="pointer bottom"></div>
+                <!-- PREMIUM -->
+                <div class="card gold">
 
-    </div>
+                    <div>
 
-    <button class="button active" id="spinButton">
-        Крутить рулетку
-    </button>
+                        <div class="premium-small">
+                            PREMIUM
+                        </div>
 
-    <div class="result" id="result"></div>
+                        <div class="vpn">
+                            VPN
+                        </div>
 
-    <div class="timer">
-        Следующая попытка через
-        <span id="timer">24:00:00</span>
-    </div>
+                        <div class="forever">
+                            навсегда
+                        </div>
 
-    <div class="message">
-        Я напишу в личные сообщения, когда рулетка снова откроется.
-    </div>
+                    </div>
 
-</div>
+                </div>
 
-<script>
 
-    const track = document.getElementById("track");
-    const button = document.getElementById("spinButton");
-    const timerElement = document.getElementById("timer");
-    const result = document.getElementById("result");
+                <!-- ПУСТАЯ -->
+                <div class="card">
+                    <div class="empty"></div>
+                </div>
 
-    const DAY = 24 * 60 * 60 * 1000;
 
-    let nextAttempt = localStorage.getItem("papusvpn_next_attempt");
+                <!-- PREMIUM -->
+                <div class="card gold">
 
-    function updateTimer() {
+                    <div>
 
-        if (!nextAttempt) {
-            timerElement.textContent = "00:00:00";
-            button.disabled = false;
-            button.classList.add("active");
-            button.textContent = "Крутить рулетку";
-            return;
-        }
-
-        const remaining = Number(nextAttempt) - Date.now();
-
-        if (remaining <= 0) {
-            localStorage.removeItem("papusvpn_next_attempt");
-            nextAttempt = null;
-
-            timerElement.textContent = "00:00:00";
-
-            button.disabled = false;
-            button.classList.add("active");
-            button.textContent = "Крутить рулетку";
-
-            return;
-        }
-
-        const hours = Math.floor(remaining / 3600000);
-        const minutes = Math.floor((remaining % 3600000) / 60000);
-        const seconds = Math.floor((remaining % 60000) / 1000);
-
-        timerElement.textContent =
-            String(hours).padStart(2, "0") + ":" +
-            String(minutes).padStart(2, "0") + ":" +
-            String(seconds).padStart(2, "0");
-
-        button.disabled = true;
-        button.classList.remove("active");
-        button.textContent = "Попытка использована";
-    }
-
-    button.addEventListener("click", function () {
-
-        if (nextAttempt) return;
-
-        button.disabled = true;
-        button.classList.remove("active");
-        button.textContent = "Крутим...";
-
-        const cardWidth = 222;
-
-        // Несколько оборотов + случайное смещение
-        const random = Math.floor(Math.random() * 5);
-
-        const distance =
-            cardWidth * 12 +
-            cardWidth * random;
-
-        track.style.transform =
-            `translateX(-${distance}px)`;
-
-        setTimeout(() => {
-
-            result.textContent =
-                "🎉 Поздравляем! Вы выиграли Premium VPN навсегда!";
-
-            nextAttempt = Date.now() + DAY;
-
-            localStorage.setItem(
-                "papusvpn_next_attempt",
-                nextAttempt
-            );
-
-            updateTimer();
-
-        }, 4200);
-    });
-
-    updateTimer();
-
-    setInterval(updateTimer, 1000);
-
-</script>
-
-</body>
-</html>
+                        <div class="premium
