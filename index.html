@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PapusVPN — Рулетка</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 50% 35%, #18202d 0%, #090c12 45%, #030406 100%);
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: min(680px, 100%);
+            margin: auto;
+            padding: 35px 20px 50px;
+        }
+
+        .brand {
+            text-align: center;
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 45px;
+        }
+
+        .title {
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #858c9c;
+            font-size: 18px;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        .roulette {
+            position: relative;
+            height: 310px;
+            border: 1px solid #303746;
+            border-radius: 35px;
+            background: rgba(12, 17, 27, .9);
+            overflow: hidden;
+            padding: 45px 25px;
+            box-shadow: 0 0 40px rgba(0,0,0,.4);
+        }
+
+        .pointer {
+            position: absolute;
+            z-index: 10;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+        }
+
+        .pointer.top {
+            top: 10px;
+            border-top: 0;
+            border-bottom: 25px solid #e7c36c;
+        }
+
+        .pointer.bottom {
+            bottom: 10px;
+            border-bottom: 0;
+            border-top: 25px solid #e7c36c;
+        }
+
+        .track {
+            display: flex;
+            gap: 22px;
+            height: 220px;
+            align-items: center;
+            transition: transform 4s cubic-bezier(.12,.75,.15,1);
+        }
+
+        .card {
+            flex: 0 0 200px;
+            height: 220px;
+            border-radius: 28px;
+            border: 1px solid #3d424e;
+            background: linear-gradient(145deg, #171c27, #0d1119);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .card.gold {
+            background:
+                linear-gradient(145deg, #765d16, #312507);
+            border-color: #9e7d2b;
+            box-shadow: 0 0 25px rgba(201, 165, 55, .12);
+        }
+
+        .empty {
+            color: #333b49;
+            font-size: 50px;
+        }
+
+        .premium-small {
+            color: #cbb66e;
+            font-size: 15px;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .vpn {
+            font-size: 35px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .forever {
+            font-size: 17px;
+            color: #d7c88e;
+        }
+
+        .button {
+            width: 100%;
+            margin-top: 32px;
+            padding: 22px;
+            border: 0;
+            border-radius: 30px;
+            background: #292d35;
+            color: #9da4b2;
+            font-size: 22px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .button.active {
+            background: #b8953d;
+            color: white;
+        }
+
+        .button.active:hover {
+            background: #d0ad4e;
+            transform: translateY(-2px);
+        }
+
+        .timer {
+            text-align: center;
+            color: #8d94a2;
+            margin-top: 28px;
+            font-size: 18px;
+        }
+
+        .timer span {
+            color: #e5bf65;
+            font-weight: 800;
+        }
+
+        .message {
+            text-align: center;
+            color: #737b8a;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+
+        .result {
+            text-align: center;
+            margin-top: 25px;
+            min-height: 28px;
+            color: #e7c56d;
+            font-weight: bold;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 25px 15px 40px;
+            }
+
+            .title {
+                font-size: 34px;
+            }
+
+            .subtitle {
+                font-size: 16px;
+            }
+
+            .roulette {
+                height: 285px;
+                padding: 40px 15px;
+            }
+
+            .card {
+                flex-basis: 180px;
+                height: 205px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="brand">PapusVPN</div>
+
+    <div class="title">Рулетка</div>
+
+    <div class="subtitle">
+        Одна попытка раз в 24 часа.<br>
+        Промокоды приходят сразу, подписка включается сама.
+    </div>
+
+    <div class="roulette">
+
+        <div class="pointer top"></div>
+
+        <div class="track" id="track">
+
+            <!-- Пустая карточка вместо промокода -->
+            <div class="card">
+                <div class="empty"></div>
+            </div>
+
+            <div class="card gold">
+                <div>
+                    <div class="premium-small">PREMIUM</div>
+                    <div class="vpn">VPN</div>
+                    <div class="forever">навсегда</div>
+                </div>
+            </div>
+
+            <div class="card gold">
+                <div>
+                    <div class="premium-small">PREMIUM</div>
+                    <div class="vpn">VPN</div>
+                    <div class="forever">навсегда</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="empty"></div>
+            </div>
+
+            <div class="card gold">
+                <div>
+                    <div class="premium-small">PREMIUM</div>
+                    <div class="vpn">VPN</div>
+                    <div class="forever">навсегда</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="empty"></div>
+            </div>
+
+            <div class="card gold">
+                <div>
+                    <div class="premium-small">PREMIUM</div>
+                    <div class="vpn">VPN</div>
+                    <div class="forever">навсегда</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="pointer bottom"></div>
+
+    </div>
+
+    <button class="button active" id="spinButton">
+        Крутить рулетку
+    </button>
+
+    <div class="result" id="result"></div>
+
+    <div class="timer">
+        Следующая попытка через
+        <span id="timer">24:00:00</span>
+    </div>
+
+    <div class="message">
+        Я напишу в личные сообщения, когда рулетка снова откроется.
+    </div>
+
+</div>
+
+<script>
+
+    const track = document.getElementById("track");
+    const button = document.getElementById("spinButton");
+    const timerElement = document.getElementById("timer");
+    const result = document.getElementById("result");
+
+    const DAY = 24 * 60 * 60 * 1000;
+
+    let nextAttempt = localStorage.getItem("papusvpn_next_attempt");
+
+    function updateTimer() {
+
+        if (!nextAttempt) {
+            timerElement.textContent = "00:00:00";
+            button.disabled = false;
+            button.classList.add("active");
+            button.textContent = "Крутить рулетку";
+            return;
+        }
+
+        const remaining = Number(nextAttempt) - Date.now();
+
+        if (remaining <= 0) {
+            localStorage.removeItem("papusvpn_next_attempt");
+            nextAttempt = null;
+
+            timerElement.textContent = "00:00:00";
+
+            button.disabled = false;
+            button.classList.add("active");
+            button.textContent = "Крутить рулетку";
+
+            return;
+        }
+
+        const hours = Math.floor(remaining / 3600000);
+        const minutes = Math.floor((remaining % 3600000) / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+
+        timerElement.textContent =
+            String(hours).padStart(2, "0") + ":" +
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+
+        button.disabled = true;
+        button.classList.remove("active");
+        button.textContent = "Попытка использована";
+    }
+
+    button.addEventListener("click", function () {
+
+        if (nextAttempt) return;
+
+        button.disabled = true;
+        button.classList.remove("active");
+        button.textContent = "Крутим...";
+
+        const cardWidth = 222;
+
+        // Несколько оборотов + случайное смещение
+        const random = Math.floor(Math.random() * 5);
+
+        const distance =
+            cardWidth * 12 +
+            cardWidth * random;
+
+        track.style.transform =
+            `translateX(-${distance}px)`;
+
+        setTimeout(() => {
+
+            result.textContent =
+                "🎉 Поздравляем! Вы выиграли Premium VPN навсегда!";
+
+            nextAttempt = Date.now() + DAY;
+
+            localStorage.setItem(
+                "papusvpn_next_attempt",
+                nextAttempt
+            );
+
+            updateTimer();
+
+        }, 4200);
+    });
+
+    updateTimer();
+
+    setInterval(updateTimer, 1000);
+
+</script>
+
+</body>
+</html>
